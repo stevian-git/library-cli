@@ -109,6 +109,9 @@ and ↑/↓ to recall earlier commands. Ctrl+D or Ctrl+C quits.
 6. **stdout carries only application output.** The integration test compares stdout with the
    script, so:
    - `start.sh` sends Maven's build output to stderr (`--quiet`, colors off).
+   - On the first interactive run (no jar built yet), `start.sh` prints a one-line "Building…"
+     notice to stderr, because downloading dependencies can take a minute. Piped runs never
+     print it, so both stdout and stderr stay empty apart from application output.
    - The `$ ` prompt is shown only when both stdin and stdout are terminals. `start.sh` detects
      this with `[ -t 0 ] && [ -t 1 ]` and passes `-Dlibrary.interactive`. With piped input,
      the output is exactly the expected lines.

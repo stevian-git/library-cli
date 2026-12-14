@@ -5,13 +5,20 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-# Build output goes to stderr so stdout carries nothing but application output.
-./mvnw --quiet --batch-mode -Dstyle.color=never -DskipTests package 1>&2
+JAR="target/library-cli.jar"
 
-# Show the "$ " prompt only when a human is at the terminal; never when input is piped.
+# A human is at the terminal (vs. piped input from a test). Only then do we show the prompt
+# and progress messages, so piped runs keep stdout and stderr free of anything extra.
 INTERACTIVE=false
 if [ -t 0 ] && [ -t 1 ]; then
   INTERACTIVE=true
 fi
 
-exec java -Dlibrary.interactive="$INTERACTIVE" -jar target/library-cli.jar
+if [ "$INTERACTIVE" = true ] && [ ! -f "$JAR" ]; then
+  echo "Building library-cli (first run downloads dependencies, this may take a minute)..." >&2
+fi
+
+# Build output goes to stderr so stdout carries nothing but application output.
+./mvnw --quiet --batch-mode -Dstyle.color=never -DskipTests package 1>&2
+
+exec java -Dlibrary.interactive="$INTERACTIVE" -jar "$JAR"
